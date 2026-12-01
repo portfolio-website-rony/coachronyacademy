@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { MessageCircle, Mail, Loader2, Download, Eye } from "lucide-react";
 import { useRealtime } from "@/lib/admin/use-realtime";
 import { LeadDrawer } from "@/components/admin/LeadDrawer";
+import { csvCell } from "@/lib/security/sanitize";
 
 export const Route = createFileRoute("/_admin/admin/leads")({
   head: () => ({ meta: [{ title: "Leads — Admin" }] }),
@@ -59,7 +60,7 @@ function LeadsPage() {
       headers.join(","),
       ...filtered.map((l) =>
         [l.name, l.email, l.phone, l.source, l.status, l.message, l.created_at]
-          .map((v) => `"${(v ?? "").toString().replace(/"/g, '""')}"`)
+          .map(csvCell)
           .join(",")
       ),
     ].join("\n");

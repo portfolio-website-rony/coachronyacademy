@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { safeText } from "@/lib/security/schemas";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-3-flash-preview";
@@ -103,9 +104,9 @@ export const askLessonQuestion = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({
       lessonId: z.string().uuid(),
-      question: z.string().min(1).max(2000),
+      question: safeText(2000),
       history: z
-        .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) }))
+        .array(z.object({ role: z.literal("user"), content: safeText(4000) }))
         .max(20)
         .optional(),
     }).parse(input),
@@ -130,7 +131,7 @@ export const askLessonQuestion = createServerFn({ method: "POST" })
 
     const messages = [
       { role: "system", content: system },
-      ...(data.history ?? []),
+      ...(data.history ?? []).map(({ content }) => ({ role: "user", content })),
       { role: "user", content: data.question },
     ];
 

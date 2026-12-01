@@ -6,7 +6,16 @@ import { Loader2, Sparkles } from "lucide-react";
 import { useAdmin } from "@/lib/admin/use-admin";
 
 export const Route = createFileRoute("/admin/login")({
-  head: () => ({ meta: [{ title: "Admin Login — CoachRony" }] }),
+  head: () => ({
+    meta: [
+      { title: "Admin Login — CoachRony Academy" },
+      { name: "description", content: "Sign in to the CoachRony Academy administrator account." },
+      { property: "og:title", content: "Admin Login — CoachRony Academy" },
+      { property: "og:description", content: "Secure administrator sign-in for CoachRony Academy." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: LoginPage,
 });
 
@@ -87,12 +96,12 @@ function LoginPage() {
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Sign in
           </button>
+          <Link to="/admin/forgot-password" className="text-right text-xs text-primary-glow hover:underline">
+            Forgot password?
+          </Link>
         </form>
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          First time here?{" "}
-          <Link to="/admin/signup" className="text-primary-glow hover:underline">
-            Create the admin account
-          </Link>
+          Administrator access is granted by an existing administrator.
         </p>
       </div>
     </div>

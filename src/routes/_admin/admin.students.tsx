@@ -5,6 +5,7 @@ import { GraduationCap, Trash2, Search, Mail, Phone, BookOpen, CheckCircle2, Dow
 import { EmptyState } from "@/components/admin/EmptyState";
 import { toast } from "sonner";
 import { listAllStudents, revokeEnrollment, listCoursesForEnroll, manualEnroll, type StudentRow } from "@/lib/admin/students.functions";
+import { csvCell } from "@/lib/security/sanitize";
 
 export const Route = createFileRoute("/_admin/admin/students")({
   head: () => ({ meta: [{ title: "Students — Admin" }] }),
@@ -88,10 +89,6 @@ function StudentsPage() {
       toast.error("কোনো ডেটা নেই");
       return;
     }
-    const esc = (v: unknown) => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
     const headers = [
       "Name", "Email", "Phone", "Course", "Status", "Progress %",
       "Enrolled At", "Completed At", "User ID", "Enrollment ID",
@@ -99,7 +96,7 @@ function StudentsPage() {
     const lines: string[] = [headers.join(",")];
     for (const s of data) {
       if (s.courses.length === 0) {
-        lines.push([s.name, s.email ?? "", s.phone ?? "", "", "", "", "", "", s.user_id, ""].map(esc).join(","));
+        lines.push([s.name, s.email ?? "", s.phone ?? "", "", "", "", "", "", s.user_id, ""].map(csvCell).join(","));
         continue;
       }
       for (const c of s.courses) {
@@ -109,7 +106,7 @@ function StudentsPage() {
           c.enrolled_at ? new Date(c.enrolled_at).toISOString() : "",
           c.completed_at ? new Date(c.completed_at).toISOString() : "",
           s.user_id, c.enrollment_id,
-        ].map(esc).join(","));
+        ].map(csvCell).join(","));
       }
     }
     const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });

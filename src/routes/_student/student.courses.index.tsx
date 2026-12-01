@@ -37,7 +37,7 @@ function fmtPrice(amount: number, currency: string) {
 function CatalogPage() {
   const { session } = useAuthUser();
   const [courses, setCourses] = useState<Course[] | null>(null);
-  const [enrolledIds, setEnrolledIds] = useState<Set<string>>(new Set());
+  const [enrollmentStatuses, setEnrollmentStatuses] = useState<Map<string, string>>(new Map());
   const [busy, setBusy] = useState<string | null>(null);
 
   async function load() {
@@ -48,11 +48,11 @@ function CatalogPage() {
         .eq("published", true)
         .order("display_order"),
       session
-        ? supabase.from("enrollments").select("course_id").eq("user_id", session.user.id)
+        ? supabase.from("enrollments").select("course_id,status").eq("user_id", session.user.id)
         : Promise.resolve({ data: [] as any[] }),
     ]);
     setCourses((c as Course[]) ?? []);
-    setEnrolledIds(new Set((e ?? []).map((x: any) => x.course_id)));
+    setEnrollmentStatuses(new Map((e ?? []).map((x: any) => [x.course_id, x.status])));
   }
   useEffect(() => {
     void load();
@@ -70,7 +70,7 @@ function CatalogPage() {
     void load();
   }
 
-  function CourseCard({ c, isEnrolled }: { c: Course; isEnrolled: boolean }) {
+  function CourseCard({ c, enrollmentStatus }: { c: Course; enrollmentStatus: string | null }) {
     const free = isFree(c);
     const eff = effectivePrice(c);
     const hasDiscount = !free && c.discount_price !== null && c.discount_price !== undefined && Number(c.discount_price) < Number(c.price);
@@ -104,7 +104,7 @@ function CatalogPage() {
               <span className="ml-auto line-through opacity-60">{fmtPrice(c.price, c.currency)}</span>
             )}
           </div>
-          {isEnrolled ? (
+          {enrollmentStatus === "active" || enrollmentStatus === "completed" ? (
             <Link
               to="/student/courses/$slug"
               params={{ slug: c.slug }}
@@ -112,6 +112,10 @@ function CatalogPage() {
             >
               Continue →
             </Link>
+          ) : enrollmentStatus ? (
+            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">
+              Access revoked
+            </p>
           ) : free ? (
             <button
               onClick={() => enroll(c.id)}
@@ -145,8 +149,8 @@ function CatalogPage() {
     );
   }
 
-  const enrolledCourses = courses.filter((c) => enrolledIds.has(c.id));
-  const availableCourses = courses.filter((c) => !enrolledIds.has(c.id));
+  const enrolledCourses = courses.filter((c) => enrollmentStatuses.has(c.id));
+  const availableCourses = courses.filter((c) => !enrollmentStatuses.has(c.id));
 
   return (
     <div className="space-y-10">
@@ -164,7 +168,7 @@ function CatalogPage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {enrolledCourses.map((c) => (
-              <CourseCard key={c.id} c={c} isEnrolled />
+              <CourseCard key={c.id} c={c} enrollmentStatus={enrollmentStatuses.get(c.id) ?? null} />
             ))}
           </div>
         )}
@@ -178,7 +182,7 @@ function CatalogPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {availableCourses.map((c) => (
-              <CourseCard key={c.id} c={c} isEnrolled={false} />
+              <CourseCard key={c.id} c={c} enrollmentStatus={null} />
             ))}
           </div>
         </section>

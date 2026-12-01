@@ -121,7 +121,6 @@ function ChallengeDashboard() {
         challenge_slug: CHALLENGE_SLUG,
         day_number: selectedDay,
         note: note.slice(0, 500),
-        completed_at: new Date().toISOString(),
       },
       { onConflict: "user_id,challenge_slug,day_number" },
     );

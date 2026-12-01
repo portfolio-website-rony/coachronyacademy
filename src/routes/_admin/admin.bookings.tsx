@@ -9,6 +9,7 @@ import { TableSkeleton } from "@/components/admin/TableSkeleton";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { BookingDrawer } from "@/components/admin/BookingDrawer";
 import { format, isFuture, isPast, isToday, parseISO } from "date-fns";
+import { csvCell } from "@/lib/security/sanitize";
 
 export const Route = createFileRoute("/_admin/admin/bookings")({
   head: () => ({ meta: [{ title: "Bookings — Admin" }] }),
@@ -94,7 +95,7 @@ function BookingsPage() {
     const lines = [header.join(",")].concat(
       filtered.map((b) =>
         [b.name, b.email, b.phone ?? "", b.preferred_date, b.preferred_time, b.topic ?? "", b.status, b.meeting_link ?? ""]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .map(csvCell)
           .join(",")
       )
     );

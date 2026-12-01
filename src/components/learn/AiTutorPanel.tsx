@@ -56,7 +56,14 @@ export function AiTutorPanel({ lessonId }: { lessonId: string }) {
     setAsking(true);
     try {
       const res: any = await ask({
-        data: { lessonId, question: q, history: messages.slice(-10) },
+        data: {
+          lessonId,
+          question: q,
+          history: messages
+            .filter((message) => message.role === "user")
+            .slice(-10)
+            .map(({ content }) => ({ role: "user" as const, content })),
+        },
       });
       setMessages([...next, { role: "assistant", content: res.answer }]);
     } catch (e: any) {

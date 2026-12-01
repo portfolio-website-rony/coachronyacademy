@@ -110,7 +110,10 @@ export const revokeEnrollment = createServerFn({ method: "POST" })
     const { supabase, userId } = context as any;
     const { assertAdmin } = await import("@/lib/admin/assert-admin.server");
     await assertAdmin(supabase, userId);
-    const { error } = await supabase.from("enrollments").delete().eq("id", data.enrollmentId);
+    const { error } = await supabase
+      .from("enrollments")
+      .update({ status: "revoked", completed_at: null })
+      .eq("id", data.enrollmentId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
